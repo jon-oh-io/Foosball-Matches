@@ -65,12 +65,22 @@
   form.row { grid-template-columns: 1fr auto; max-width: 420px; }
   pre { background: var(--bg); border: 1px solid var(--line); padding: 10px; border-radius: 8px; overflow-x: auto; }
   details { margin-top: 12px; color: var(--muted); font-size: 13px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+          box-shadow: 0 4px 14px rgba(0,0,0,.25); min-width: 0; }
+  .stat[data-a] { cursor: pointer; } .stat[data-a]:hover { background: var(--hover); }
+  .stat .lbl { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .val { font-size: 26px; font-weight: 800; line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat .who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat .note { color: var(--muted); font-size: 12px; }
+  .live { color: var(--gold); font-weight: 700; }
   @media (max-width: 640px) {
     form { grid-template-columns: 1fr 1fr; }
     form .date, form button { grid-column: 1 / -1; }
     form.row { grid-template-columns: 1fr auto; max-width: none; }
     form.row button { grid-column: auto; }
     .score .big { font-size: 44px; }
+    .stats { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
@@ -101,6 +111,8 @@
   <h1>Office Foosball</h1>
   <p class="sub" id="summary"></p>
   <p class="rules"><a href="https://www.foosball.com/content.php?page=90" target="_blank" rel="noopener">Official rules</a></p>
+
+  <div class="stats" id="stats"></div>
 
   <div class="card">
     <h2>Leaderboard</h2>
@@ -243,6 +255,81 @@ function renderBoard() {
   });
 }
 
+// ---------- Top stats ----------
+// Games are in the order played: by date, then by line order in matches.js for the same day.
+const HOT_GAMES = 10;     // Hot hand: record over each player's last this-many games
+const CLUTCH_MIN = 3;     // Clutch: need at least this many one-goal games to qualify
+const names = a => a.map(esc).join(' &amp; ');
+
+function renderStats() {
+  const ms = sorted();
+  const stats = allPlayers().map(p => playerStats(p, ms)).filter(s => s.n);
+  const card = (lbl, val, who, note, pair) =>
+    `<div class="stat"${pair ? ` data-a="${esc(pair[0])}" data-b="${esc(pair[1])}"` : ''}>
+       <div class="lbl">${lbl}</div><div class="val">${val}</div>
+       <div class="who">${who}</div><div class="note">${note}</div></div>`;
+  const none = lbl => card(lbl, '–', '&nbsp;', 'Not enough games yet');
+  const out = [];
+
+  // Longest win streak (all-time). Co-holders share the record.
+  let rec = { n: 0, runs: [] };
+  for (const s of stats) {
+    let c = 0, start;
+    s.games.forEach((g, i) => {
+      if (g.won) { if (!c++) start = g.date; } else c = 0;
+      const live = i === s.games.length - 1;
+      if (g.won && (live || !s.games[i + 1].won)) {           // end of a run
+        if (c > rec.n) rec = { n: c, runs: [] };
+        if (c === rec.n) rec.runs.push({ who: s.who, start, end: g.date, live });
+      }
+    });
+  }
+  if (rec.n) {
+    const r = rec.runs.length === 1 ? rec.runs[0] : null;
+    const range = r && (r.start === r.end ? fmtDate(r.start) : `${fmtDate(r.start)} – ${fmtDate(r.end)}`);
+    out.push(card('Longest win streak', rec.n, names(rec.runs.map(x => x.who)),
+      r ? (r.live ? `<span class="live">Active</span> · since ${fmtDate(r.start)}` : range)
+        : rec.runs.some(x => x.live) ? `<span class="live">Shared record, still active</span>` : 'Shared record'));
+  } else out.push(none('Longest win streak'));
+
+  // Clutch: best win % in one-goal games
+  const clutch = stats.map(s => { const c = s.games.filter(g => Math.abs(g.gf - g.ga) === 1);
+      return { who: s.who, n: c.length, w: c.filter(g => g.won).length }; })
+    .filter(c => c.n >= CLUTCH_MIN).sort((x, y) => y.w / y.n - x.w / x.n || y.w - x.w);
+  if (clutch.length) {
+    const t = clutch[0], tied = clutch.filter(c => c.w === t.w && c.n === t.n);
+    out.push(card('Clutch', pct(t.w, t.n), names(tied.map(c => c.who)),
+      `${t.w}–${t.n - t.w} in one-goal games`));
+  } else out.push(none('Clutch'));
+
+  // Most-played rivalry
+  const pairs = {};
+  for (const m of ms) { const k = JSON.stringify([m.p1, m.p2].sort());
+    (pairs[k] ||= { k, n: 0, last: 0 }).n++; pairs[k].last = Math.max(pairs[k].last, ms.indexOf(m)); }
+  const top = Object.values(pairs).sort((x, y) => y.n - x.n || y.last - x.last)[0];
+  if (top) {
+    let [A, B] = JSON.parse(top.k);
+    const aW = ms.filter(m => (m.p1 === A || m.p2 === A) && (m.p1 === B || m.p2 === B))
+      .filter(m => view(m, A).won).length, bW = top.n - aW;
+    if (bW > aW) [A, B] = [B, A];                                  // whoever leads goes first
+    out.push(card('Top rivalry', `${Math.max(aW, bW)}–${Math.min(aW, bW)}`, `${esc(A)} vs ${esc(B)}`,
+      `${top.n} games · tap for head-to-head`, [A, B]));
+  } else out.push(none('Top rivalry'));
+
+  // Hot hand: best record over last HOT_GAMES games (tiebreak: goal diff in those games)
+  const hot = stats.filter(s => s.n >= HOT_GAMES).map(s => { const g = s.games.slice(-HOT_GAMES);
+      return { who: s.who, w: g.filter(x => x.won).length, gd: g.reduce((t, x) => t + x.gf - x.ga, 0) }; })
+    .sort((x, y) => y.w - x.w || y.gd - x.gd);
+  if (hot.length) {
+    const t = hot[0], tied = hot.filter(h => h.w === t.w && h.gd === t.gd);
+    out.push(card('Hot hand', `${t.w}–${HOT_GAMES - t.w}`, names(tied.map(h => h.who)),
+      `Last ${HOT_GAMES} games · ${signed(t.gd)} goal diff`));
+  } else out.push(none('Hot hand'));
+
+  $('stats').innerHTML = out.join('');
+  $('stats').querySelectorAll('.stat[data-a]').forEach(el => el.onclick = () => setMatchup(el.dataset.a, el.dataset.b, true));
+}
+
 // ---------- Head-to-head ----------
 function renderH2H() {
   const A = $('pa').value, B = $('pb').value;
@@ -317,7 +404,7 @@ function fillSelects() {
   for (const id of ['p1', 'p2']) $(id).innerHTML = '<option value="">Choose…</option>' + opts;
 }
 
-function renderAll() { renderBoard(); renderH2H(); renderRecent(); }
+function renderAll() { renderStats(); renderBoard(); renderH2H(); renderRecent(); }
 
 // ---------- Saving to GitHub ----------
 const FILES = {

@@ -1,18 +1,19 @@
 // Office foosball match history.
 // One line per game: date (YYYY-MM-DD), p1/g1 = first player and their goals, p2/g2 = second player and their goals.
-// Every line ends with a comma. New games go just above the marker line.
+// Every line ends with a comma. New games go just above the marker line, in the order they're played
+// (same-day games are ordered by their position in this file, which drives streaks and Hot hand).
 const MATCHES = [
   { date: "2026-11-02", p1: "Jon", g1: 9, p2: "Jimmy", g2: 8 },
   { date: "2026-11-03", p1: "Jon", g1: 8, p2: "Jimmy", g2: 9 },
   { date: "2026-11-05", p1: "Jon", g1: 9, p2: "Jimmy", g2: 6 },
+  { date: "2026-11-05", p1: "Cole", g1: 9, p2: "Austin", g2: 5 },
+  { date: "2026-11-05", p1: "Cole", g1: 9, p2: "Creed", g2: 2 },
+  { date: "2026-11-05", p1: "Cole", g1: 5, p2: "Charlie", g2: 9 },
   { date: "2026-11-06", p1: "Josh", g1: 9, p2: "Jon", g2: 6 },
   { date: "2026-11-06", p1: "Josh", g1: 9, p2: "Jimmy", g2: 8 },
   { date: "2026-11-06", p1: "Jon", g1: 9, p2: "Jimmy", g2: 4 },
   { date: "2026-11-06", p1: "Jon", g1: 9, p2: "Josh", g2: 6 },
   { date: "2026-11-06", p1: "Jon", g1: 6, p2: "Jimmy", g2: 9 },
-  { date: "2026-11-05", p1: "Cole", g1: 9, p2: "Austin", g2: 5 },
-  { date: "2026-11-05", p1: "Cole", g1: 9, p2: "Creed", g2: 2 },
-  { date: "2026-11-05", p1: "Cole", g1: 5, p2: "Charlie", g2: 9 },
   { date: "2026-11-06", p1: "Jon", g1: 9, p2: "Josh", g2: 6 },
   { date: "2026-11-06", p1: "Jon", g1: 6, p2: "Lucas", g2: 9 },
   { date: "2026-11-06", p1: "Jon", g1: 9, p2: "Charlie", g2: 2 },
@@ -22,9 +23,9 @@ const MATCHES = [
   { date: "2026-11-06", p1: "Cole", g1: 4, p2: "Jon", g2: 9 },
   { date: "2026-11-09", p1: "Jon", g1: 5, p2: "Josh", g2: 9 },
   { date: "2026-11-09", p1: "Jon", g1: 9, p2: "Josh", g2: 4 },
+  { date: "2026-11-09", p1: "Jimmy", g1: 9, p2: "Josh", g2: 4 },
   { date: "2026-11-10", p1: "Josh", g1: 9, p2: "Jon", g2: 4 },
   { date: "2026-11-10", p1: "Jimmy", g1: 9, p2: "Jon", g2: 2 },
-  { date: "2026-11-09", p1: "Jimmy", g1: 9, p2: "Josh", g2: 4 },
   { date: "2026-11-10", p1: "Jimmy", g1: 9, p2: "Josh", g2: 4 },
   { date: "2026-11-10", p1: "Jon", g1: 9, p2: "Josh", g2: 3 },
   { date: "2026-11-10", p1: "Josh", g1: 7, p2: "Lucas", g2: 9 },
@@ -65,9 +66,9 @@ const MATCHES = [
   { date: "2026-11-23", p1: "Jimmy", g1: 9, p2: "Cole", g2: 2 },
   { date: "2026-11-23", p1: "Jon", g1: 9, p2: "Drew", g2: 0 },
   { date: "2026-11-23", p1: "Cole", g1: 9, p2: "Drew", g2: 1 },
-  { date: "2026-11-24", p1: "Josh", g1: 9, p2: "Cole", g2: 3 },
-  { date: "2026-11-24", p1: "Josh", g1: 9, p2: "Cole", g2: 3 },
   { date: "2026-11-23", p1: "Jimmy", g1: 9, p2: "Josh", g2: 4 },
+  { date: "2026-11-24", p1: "Josh", g1: 9, p2: "Cole", g2: 3 },
+  { date: "2026-11-24", p1: "Josh", g1: 9, p2: "Cole", g2: 3 },
   { date: "2026-11-24", p1: "Jon", g1: 9, p2: "Jimmy", g2: 3 },
   { date: "2026-11-24", p1: "Jon", g1: 4, p2: "Josh", g2: 9 },
   { date: "2026-11-24", p1: "Jimmy", g1: 9, p2: "Jon", g2: 6 },
