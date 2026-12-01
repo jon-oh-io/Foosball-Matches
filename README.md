@@ -39,4 +39,4 @@ The token is kept in that browser's local storage only, and is used for both mat
   (change `MIN_GAMES` in `index.html` to adjust).
 - **Head-to-head:** pick any two players (or click a name on the leaderboard) for their record, stats and match history.
   Link straight to a matchup with `#Jon-vs-Jimmy` at the end of the URL.
-- **Recent matches:** the last 25 games across the office.
+- **Recent matches:** the last 5 games across the office, with "Show all" to see every game (head-to-head match history works the same way; change `SHOW_GAMES` in `index.html` to adjust).

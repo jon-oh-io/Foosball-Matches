@@ -74,6 +74,9 @@
   .stat .who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .stat .note { color: var(--muted); font-size: 12px; }
   .live { color: var(--gold); font-weight: 700; }
+  button.more { display: block; width: 100%; margin-top: 10px; padding: 8px; background: var(--bg);
+                color: var(--muted); border: 1px solid var(--line); font-weight: 500; font-size: 13px; }
+  button.more:hover { color: var(--text); background: var(--hover); }
   @media (max-width: 640px) {
     form { grid-template-columns: 1fr 1fr; }
     form .date, form button { grid-column: 1 / -1; }
@@ -163,6 +166,7 @@
   <div class="card">
     <h2>Recent matches</h2>
     <div class="scroll"><table id="recent"></table></div>
+    <div id="recentMore"></div>
   </div>
 </main>
 
@@ -373,12 +377,28 @@ function renderH2H() {
       <tr><td>One-goal games</td><td colspan="2" style="text-align:center">${close} of ${n}</td></tr></table>
     <h3>Match history</h3>
     <table><tr><th>Date</th><th class="a">${esc(A)}</th><th class="b">${esc(B)}</th><th>Winner</th></tr>
-      ${ga.slice().reverse().map(x => `<tr><td>${fmtDate(x.date)}</td>
+      ${shown('h2h', ga.slice().reverse()).map(x => `<tr><td>${fmtDate(x.date)}</td>
         <td class="${x.won ? 'win' : ''}">${x.gf}</td><td class="${x.won ? '' : 'win'}">${x.ga}</td>
-        <td class="${x.won ? 'a' : 'b'}">${esc(x.won ? A : B)}</td></tr>`).join('')}</table>`;
+        <td class="${x.won ? 'a' : 'b'}">${esc(x.won ? A : B)}</td></tr>`).join('')}</table>
+    ${moreBtn('h2h', n)}`;
+  wireMore('h2h', renderH2H);
+}
+
+// ---------- Short game lists ----------
+// Game lists show the most recent SHOW_GAMES, with a toggle to see every game.
+const SHOW_GAMES = 5;
+const expanded = { h2h: false, recent: false };
+const shown = (key, list) => expanded[key] ? list : list.slice(0, SHOW_GAMES);
+const moreBtn = (key, total) => total > SHOW_GAMES
+  ? `<button type="button" class="more" data-more="${key}" aria-expanded="${expanded[key]}">${
+      expanded[key] ? 'Show fewer ▴' : `Show all ${total} games ▾`}</button>` : '';
+function wireMore(key, rerender) {
+  const b = document.querySelector(`[data-more="${key}"]`);
+  if (b) b.onclick = () => { expanded[key] = !expanded[key]; rerender(); };
 }
 
 function setMatchup(A, B, scroll) {
+  if (A !== $('pa').value || B !== $('pb').value) expanded.h2h = false;   // new matchup starts collapsed
   $('pa').value = A; $('pb').value = B;
   try { history.replaceState(null, '', '#' + encodeURIComponent(A) + '-vs-' + encodeURIComponent(B)); } catch {}
   renderH2H();
@@ -387,7 +407,9 @@ function setMatchup(A, B, scroll) {
 
 // ---------- Recent matches ----------
 function renderRecent() {
-  const ms = sorted().reverse().slice(0, 25);
+  const all = sorted().reverse(), ms = shown('recent', all);
+  $('recentMore').innerHTML = moreBtn('recent', all.length);
+  wireMore('recent', renderRecent);
   $('recent').innerHTML = ms.length
     ? '<tr><th>Date</th><th class="l">Winner</th><th>Score</th><th class="l">Loser</th></tr>' +
       ms.map(m => {
