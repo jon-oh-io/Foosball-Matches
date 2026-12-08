@@ -68,7 +68,6 @@ const MATCHES = [
   { date: "2026-11-23", p1: "Cole", g1: 9, p2: "Drew", g2: 1 },
   { date: "2026-11-23", p1: "Jimmy", g1: 9, p2: "Josh", g2: 4 },
   { date: "2026-11-24", p1: "Josh", g1: 9, p2: "Cole", g2: 3 },
-  { date: "2026-11-24", p1: "Josh", g1: 9, p2: "Cole", g2: 3 },
   { date: "2026-11-24", p1: "Jon", g1: 9, p2: "Jimmy", g2: 3 },
   { date: "2026-11-24", p1: "Jon", g1: 4, p2: "Josh", g2: 9 },
   { date: "2026-11-24", p1: "Jimmy", g1: 9, p2: "Jon", g2: 6 },
