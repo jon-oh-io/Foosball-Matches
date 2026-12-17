@@ -213,5 +213,6 @@ const MATCHES = [
   { date: "2026-12-17", p1: "Josh", g1: 9, p2: "Drew", g2: 3 },
   { date: "2026-12-17", p1: "Will", g1: 9, p2: "Drew", g2: 8 },
   { date: "2026-12-17", p1: "Drew", g1: 5, p2: "Jon", g2: 9 },
+  { date: "2026-12-17", p1: "Josh", g1: 9, p2: "Jimmy", g2: 7 },
   // NEW MATCHES ABOVE THIS LINE
 ];
