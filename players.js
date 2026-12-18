@@ -16,5 +16,6 @@ const PLAYERS = [
   "Landen",
   "Will",
   "Nick",
+  "Cam Barcus",
   // NEW PLAYERS ABOVE THIS LINE
 ];
